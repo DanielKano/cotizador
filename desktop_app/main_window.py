@@ -17,16 +17,18 @@ import os
 
 from calculator_logic import Nacional2Calculator, MOCK_PAYMENT_COMMISSIONS
 from pdf_generator import PDFGenerator
-from ui_styles import MAIN_STYLESHEET
+from ui_styles import MAIN_STYLESHEET, DARK_STYLESHEET
 
 class QuotationApp(QMainWindow):
     """Aplicación principal de cotizaciones"""
     
-    def __init__(self):
+    def __init__(self, stylesheet: str = MAIN_STYLESHEET):
         super().__init__()
         self.setWindowTitle("Sistema de Cotización - tanas de Aluminio")
         self.setGeometry(100, 100, 1400, 900)
-        self.setStyleSheet(MAIN_STYLESHEET)
+        self.stylesheet = stylesheet
+        self.current_theme = "Oscuro" if stylesheet == DARK_STYLESHEET else "Claro"
+        self.setStyleSheet(self.stylesheet)
         
         self.calculator = Nacional2Calculator()
         self.current_calculation = None
@@ -194,6 +196,13 @@ class QuotationApp(QMainWindow):
         self.payment_combo.setToolTip("Efectivo no incluye recargo. Las cuotas tienen factor MSI")
         payment_layout.addRow("Forma de pago:", self.payment_combo)
 
+        self.theme_combo = QComboBox()
+        self.theme_combo.addItems(["Claro", "Oscuro"])
+        self.theme_combo.setCurrentText(self.current_theme)
+        self.theme_combo.setToolTip("Selecciona el tema de la aplicación")
+        self.theme_combo.currentTextChanged.connect(self.on_theme_changed)
+        payment_layout.addRow("Tema:", self.theme_combo)
+
         self.cantidad_input = QSpinBox()
         self.cantidad_input.setRange(1, 100)
         self.cantidad_input.setValue(1)
@@ -325,6 +334,12 @@ class QuotationApp(QMainWindow):
         
         QMessageBox.information(self, "Éxito", "Cotización calculada correctamente")
     
+    def on_theme_changed(self, theme: str):
+        """Aplica tema claro u oscuro en tiempo real"""
+        self.current_theme = theme
+        self.stylesheet = DARK_STYLESHEET if theme == "Oscuro" else MAIN_STYLESHEET
+        self.setStyleSheet(self.stylesheet)
+
     def _display_results(self, result: dict):
         """Muestra los resultados en las tablas"""
         totals = result["totals"]
